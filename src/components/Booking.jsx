@@ -3,7 +3,7 @@ import { Printer, Send, CheckCircle2 } from "lucide-react";
 import { SectionHeading, Button } from "./ui.jsx";
 import AvailabilityCalendar from "./AvailabilityCalendar.jsx";
 import { insertBooking, isConnected } from "../lib/db.js";
-import { sendBookingInquiry, emailConfigured } from "../lib/email.js";
+import { sendBookingInquiry, sendCustomerConfirmation, emailConfigured } from "../lib/email.js";
 import { foodSets } from "../data/foodSets.js";
 import { weddingPackages } from "../data/weddingPackages.js";
 import { BUSINESS } from "../data/business.js";
@@ -57,6 +57,7 @@ export default function Booking({ builderState, quote }) {
       special_requests: form.special_requests,
       preferred_contact: form.preferred_contact,
       quote_total: quote?.subtotal || null,
+      reservation_fee: quote?.reservationFee || null,
       status: "pending",
       created_at: new Date().toISOString(),
     };
@@ -69,9 +70,12 @@ export default function Booking({ builderState, quote }) {
 
     let mailError = null;
     if (emailConfigured()) {
-      const { error } = await sendBookingInquiry(booking, "");
+      const { error } = await sendBookingInquiry(booking);
       mailError = error;
     }
+    // Customer confirmation is best-effort — a failure here shouldn't block
+    // the inquiry from going through or show as an error to the customer.
+    sendCustomerConfirmation(booking).catch(() => {});
 
     if (dbError && mailError) {
       setStatus("error");

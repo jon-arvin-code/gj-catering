@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { SectionHeading, Button } from "./ui.jsx";
-import { weddingPackages } from "../data/weddingPackages.js";
+import { useContent } from "../context/ContentContext.jsx";
 
 export default function WeddingPackages({ goToBuilder }) {
+  const { weddingPackages } = useContent();
   const [compare, setCompare] = useState(false);
 
   return (
@@ -21,13 +22,17 @@ export default function WeddingPackages({ goToBuilder }) {
           </Button>
         </div>
 
-        {compare ? <CompareTable /> : <PackageCards goToBuilder={goToBuilder} />}
+        {compare ? (
+          <CompareTable weddingPackages={weddingPackages} />
+        ) : (
+          <PackageCards weddingPackages={weddingPackages} goToBuilder={goToBuilder} />
+        )}
       </div>
     </section>
   );
 }
 
-function PackageCards({ goToBuilder }) {
+function PackageCards({ weddingPackages, goToBuilder }) {
   return (
     <div className="grid md:grid-cols-3 gap-8">
       {weddingPackages.map((pkg, i) => (
@@ -94,7 +99,7 @@ function PackageSection({ label, items, muted }) {
   );
 }
 
-function CompareTable() {
+function CompareTable({ weddingPackages }) {
   const rows = [
     { label: "Price", key: (p) => `₱${p.price.toLocaleString()}` },
     { label: "Capacity", key: (p) => `${p.minPax} + ${p.freePax} free` },

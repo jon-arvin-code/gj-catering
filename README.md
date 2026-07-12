@@ -27,6 +27,9 @@ npm run dev
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor**, paste the contents of `schema.sql` in this repo, and run it.
+   (Already have `bookings`/`food_sets`/`wedding_packages` from an earlier setup?
+   Re-run `schema.sql` anyway — it's idempotent and will just add the three
+   newer tables: `pricing_items`, `settings`, `blocked_dates`.)
 3. Go to **Project Settings → API**, copy the **Project URL** and the **anon public** key.
 4. Open `src/lib/db.js` and replace:
    ```js
@@ -40,18 +43,40 @@ npm run dev
 The anon/public key is safe to ship in client code by design — it's the same
 trust model Supabase is built around for apps without a login system.
 
-## 3. Connect EmailJS (auto-email new inquiries to the business inbox)
+## 3. Connect EmailJS (auto-email new inquiries + confirm the customer)
 
-1. Sign up free at [emailjs.com](https://emailjs.com).
+Uses **one** EmailJS template for both the owner notification and the
+customer confirmation — EmailJS's free plan caps you at 2 templates total,
+so this keeps you well under that, with a spare template slot free for
+anything else later.
+
+1. Sign up free at [emailjs.com](https://emailjs.com) (free tier: 200 emails/month).
 2. **Email Services → Add New Service → Gmail**, connect Glenda's Gmail.
-3. **Email Templates → Create New Template** (HTML mode). Set the template's
-   **To Email** field to `{{to_email}}`. Suggested variables to use in the
-   template body: `{{customer_name}}`, `{{customer_email}}`, `{{customer_phone}}`,
-   `{{event_type}}`, `{{event_date}}`, `{{venue}}`, `{{guest_count}}`,
-   `{{package_name}}`, `{{quote_total}}`, `{{special_requests}}`.
-4. Copy the **Service ID**, **Template ID**, and your **Public Key**
-   (Account → General) into `src/lib/email.js`, and set `OWNER_EMAIL` to
-   Glenda's actual inbox.
+   Note the **Service ID** it generates.
+3. **Email Templates → Create New Template**. Switch to the **Code Editor**
+   view (not the visual block editor — it can reformat/escape the raw HTML)
+   and paste in `email-templates/shared-template.html`.
+   - Set **To Email** to `{{to_email}}`
+   - Suggested Subject: `{{heading}}`
+   - Before using it, replace `LOGO_URL_HERE` inside the file with your live
+     deployed logo URL (e.g. `https://your-site.vercel.app/logo.png`) —
+     email clients can't load images from localhost or relative paths
+   - Note the **Template ID**
+4. **Account → General** → copy your **Public Key**.
+5. Open `src/lib/email.js` and fill in:
+   ```js
+   const SERVICE_ID = "...";
+   const TEMPLATE_ID = "...";
+   const PUBLIC_KEY = "...";
+   const OWNER_EMAIL = "..."; // Glenda's actual inbox
+   ```
+6. Commit and push — Vercel redeploys automatically.
+
+Test by submitting a real booking on the live site and checking both inboxes
+(spam folder too, the first time). The two emails look completely different
+(different heading, layout, and content) even though they share one
+template — the differing HTML is built in `src/lib/email.js` and passed in
+as a single variable, so EmailJS just sees one config to manage.
 
 ## 4. Build
 
@@ -89,27 +114,42 @@ preferred.
 Visit the site and click **Admin** in the footer. Passcode is set in
 `src/components/Admin.jsx` (`PASSCODE` constant) — this is a soft gate for
 casual visitors, not real authentication (there's no login system by
-design, matching the "allow all" Supabase policy above). From there you can:
+design, matching the "allow all" Supabase policy above). From there Glenda
+can, with no code changes and no redeploy:
 
-- View and update booking status (pending / confirmed / cancelled)
-- See total inquiries, confirmed count, and confirmed revenue
-- Connect/reconnect Supabase from the browser instead of editing code
+- **Bookings** — view every inquiry, update status (pending / confirmed /
+  cancelled), see total inquiries, confirmed count, and confirmed revenue
+- **Food Sets** — edit price per pax, minimum guests, and every dish list
+  (mains/sides/soup/desserts/drinks) for all 10 sets, or add/delete sets
+- **Wedding Packages** — same, for Packages A/B/C (price, capacity, menu
+  sections, inclusions), or add/delete packages
+- **Pricing & Add-ons** — edit the service charge % and reservation fee %,
+  every add-on and furniture item's price, and travel zone fees/distances
+- **Staffing & Availability** — edit the waiter/cook staffing formula used
+  for internal estimates, and manually block dates (holidays, fully booked)
+  so they show as reserved on the site's calendar without needing a booking
+- **Connections & Setup** — connect/reconnect Supabase from the browser,
+  and see live status for both EmailJS templates
 
-## Updating menus & pricing
+Every edit here writes straight to Supabase (the same tables `schema.sql`
+creates) and is live for all visitors immediately — no rebuild needed. If
+Supabase isn't connected yet, edits still preview in that browser tab but
+won't persist or sync, and a banner at the top of Admin says so.
 
-Edit these files directly and rebuild/redeploy:
+## Updating things not yet in the Admin UI
 
-- `src/data/foodSets.js` — the 10 Food Sets
-- `src/data/weddingPackages.js` — Packages A/B/C
-- `src/data/pricing.js` — add-ons, furniture, travel zones, event types, themes
+A few things still require editing code and redeploying:
+
 - `src/data/business.js` — phone, address, Facebook link, hours
+- `src/data/pricing.js` — the *default* values Admin starts from before
+  anyone edits them (event types, guest-count quick-picks, venue types, themes)
+- Site copy, images, and layout generally
 
 ## Roadmap (deliberately not built yet, to keep this launchable)
 
-- Full in-browser CMS for menus (writes to the `food_sets` /
-  `wedding_packages` Supabase tables, which already exist in `schema.sql`)
 - AI assistant chat (recommend packages, answer FAQs)
 - Buffet layout visualizer
 - Budget-based AI package recommender
 - Online payments (GCash / Maya / PayMongo)
-- SMS/email automation, staff scheduling, inventory
+- SMS automation, staff scheduling, inventory
+- Real authentication for Admin (currently a shared passcode)

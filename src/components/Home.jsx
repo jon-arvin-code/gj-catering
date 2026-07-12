@@ -10,9 +10,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Button, SectionHeading, Card, Pill, Divider, Eyebrow } from "./ui.jsx";
-import { foodSets } from "../data/foodSets.js";
-import { weddingPackages } from "../data/weddingPackages.js";
 import { BUSINESS } from "../data/business.js";
+import { useContent } from "../context/ContentContext.jsx";
 
 const SERVICES = [
   { title: "Wedding Catering", desc: "Full buffet service with VIP presidential tables, Tiffany chairs and elegant staging." },
@@ -41,12 +40,13 @@ const FAQS = [
 ];
 
 export default function Home({ setTab, openFoodSet }) {
+  const { foodSets, weddingPackages } = useContent();
   return (
     <div>
       <Hero setTab={setTab} />
       <About />
-      <FeaturedSets setTab={setTab} openFoodSet={openFoodSet} />
-      <WeddingPreview setTab={setTab} />
+      <FeaturedSets setTab={setTab} openFoodSet={openFoodSet} foodSets={foodSets} />
+      <WeddingPreview setTab={setTab} weddingPackages={weddingPackages} />
       <Services />
       <HowItWorks setTab={setTab} />
       <WhyChoose />
@@ -186,7 +186,7 @@ function About() {
   );
 }
 
-function FeaturedSets({ setTab, openFoodSet }) {
+function FeaturedSets({ setTab, openFoodSet, foodSets }) {
   const featured = foodSets.filter((s) => ["set-1", "set-5", "set-9"].includes(s.id));
   return (
     <section className="bg-white py-24">
@@ -229,7 +229,7 @@ function FeaturedSets({ setTab, openFoodSet }) {
   );
 }
 
-function WeddingPreview({ setTab }) {
+function WeddingPreview({ setTab, weddingPackages }) {
   return (
     <section className="bg-navy py-24">
       <div className="max-w-7xl mx-auto px-5 md:px-8">

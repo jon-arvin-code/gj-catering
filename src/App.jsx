@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ContentProvider } from "./context/ContentContext.jsx";
 import Nav from "./components/Nav.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./components/Home.jsx";
@@ -51,6 +52,7 @@ export default function App() {
   };
 
   return (
+    <ContentProvider>
     <div className="font-body">
       <Nav tab={tab} setTab={setTab} />
 
@@ -81,5 +83,6 @@ export default function App() {
 
       <Footer setTab={setTab} />
     </div>
+    </ContentProvider>
   );
 }

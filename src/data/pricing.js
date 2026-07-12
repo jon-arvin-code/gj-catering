@@ -108,13 +108,33 @@ export const travelZones = [
 export const RESERVATION_FEE_RATE = 0.3; // 30% down payment to confirm a booking
 export const SERVICE_CHARGE_RATE = 0.05; // 5% service charge on food + add-ons
 
-export function calcQuote({ pricePerPax, guestCount, addons = [], furniture = [], travelFee = 0 }) {
+export function calcQuote({
+  pricePerPax,
+  guestCount,
+  addons = [],
+  furniture = [],
+  travelFee = 0,
+  serviceChargeRate = SERVICE_CHARGE_RATE,
+  reservationFeeRate = RESERVATION_FEE_RATE,
+}) {
   const foodCost = (pricePerPax || 0) * (guestCount || 0);
   const addonsCost = addons.reduce((sum, a) => sum + a.price * (a.qty || 1), 0);
   const furnitureCost = furniture.reduce((sum, f) => sum + f.price * (f.qty || 1), 0);
-  const serviceCharge = Math.round((foodCost + addonsCost) * SERVICE_CHARGE_RATE);
+  const serviceCharge = Math.round((foodCost + addonsCost) * serviceChargeRate);
   const subtotal = foodCost + addonsCost + furnitureCost + serviceCharge + travelFee;
-  const reservationFee = Math.round(subtotal * RESERVATION_FEE_RATE);
+  const reservationFee = Math.round(subtotal * reservationFeeRate);
   const balance = subtotal - reservationFee;
   return { foodCost, addonsCost, furnitureCost, serviceCharge, travelFee, subtotal, reservationFee, balance };
+}
+
+// Staffing estimate — used by the Builder summary and Admin staffing panel.
+export function calcStaffing(guestCount, rules) {
+  const r = rules || { baseWaiters: 6, guestsPerWaiter: 25, baseCooks: 2, guestsPerCook: 75 };
+  const extraGuests = Math.max(0, (guestCount || 0) - 150);
+  const extraWaiters = Math.ceil(extraGuests / (r.guestsPerWaiter || 25));
+  const cooks = Math.max(r.baseCooks || 2, Math.ceil((guestCount || 0) / (r.guestsPerCook || 75)));
+  return {
+    waiters: (r.baseWaiters || 6) + extraWaiters,
+    cooks,
+  };
 }

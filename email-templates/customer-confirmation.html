@@ -1,0 +1,144 @@
+<!--
+  CUSTOMER CONFIRMATION EMAIL — paste into EmailJS → Email Templates →
+  Create New Template → HTML mode. Set "To Email" field to {{to_email}}.
+  Set the Subject line to something like:
+    Your GJ Refreshment & Catering inquiry — {{event_type}} on {{event_date}}
+
+  Before using: replace LOGO_URL_HERE below with your live deployed logo
+  URL, e.g. https://your-site.vercel.app/logo.png — email clients can't
+  load images from localhost or relative paths.
+
+  Variables used (sent automatically by src/lib/email.js):
+  {{to_email}} {{customer_name}} {{event_type}} {{event_date}} {{event_time}}
+  {{venue}} {{guest_count}} {{package_name}} {{quote_total}}
+  {{reservation_fee}} {{business_phone}} {{business_name}}
+-->
+<div style="margin:0; padding:0; background-color:#F2EADA; font-family: Georgia, 'Times New Roman', serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F2EADA; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background-color:#FAF6EC; border-radius: 18px; overflow:hidden; box-shadow: 0 10px 30px rgba(16,26,46,0.08);">
+
+          <!-- Header band -->
+          <tr>
+            <td style="background-color:#101A2E; padding: 36px 40px; text-align:center;">
+              <img src="LOGO_URL_HERE" width="64" height="64" alt="GJ Refreshment & Catering Services" style="display:block; margin: 0 auto 14px auto; border-radius: 50%; background:#FAF6EC; padding:6px;" />
+              <p style="margin:0; color:#C9A15A; font-size:11px; letter-spacing:3px; text-transform:uppercase; font-family: Arial, Helvetica, sans-serif;">
+                {{business_name}}
+              </p>
+              <h1 style="margin:10px 0 0 0; color:#FAF6EC; font-size:26px; font-weight:600; font-family: Georgia, 'Times New Roman', serif;">
+                Your inquiry is in our hands.
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Greeting -->
+          <tr>
+            <td style="padding: 36px 40px 8px 40px;">
+              <p style="margin:0 0 16px 0; color:#1C2333; font-size:16px; line-height:1.6; font-family: Georgia, 'Times New Roman', serif;">
+                Dear {{customer_name}},
+              </p>
+              <p style="margin:0 0 16px 0; color:#4B5468; font-size:15px; line-height:1.7; font-family: Arial, Helvetica, sans-serif;">
+                Thank you for reaching out to GJ Refreshment &amp; Catering Services. We've received
+                your inquiry for <strong style="color:#1C2333;">{{event_type}}</strong> and we're
+                genuinely excited about the possibility of serving your celebration. Glenda or a
+                member of our team will personally reach out within 24 hours to confirm details
+                and walk through next steps together.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Details card -->
+          <tr>
+            <td style="padding: 8px 40px 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F4E9D3; border-radius: 14px;">
+                <tr>
+                  <td style="padding: 26px 28px;">
+                    <p style="margin:0 0 16px 0; color:#9C7A3C; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-family: Arial, Helvetica, sans-serif; font-weight:bold;">
+                      Inquiry Summary
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family: Arial, Helvetica, sans-serif; font-size:14px; color:#1C2333;">
+                      <tr>
+                        <td style="padding: 7px 0; color:#7A7160; width:42%;">Event</td>
+                        <td style="padding: 7px 0; text-align:right; font-weight:bold;">{{event_type}}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 7px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Date</td>
+                        <td style="padding: 7px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{event_date}} {{event_time}}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 7px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Venue</td>
+                        <td style="padding: 7px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{venue}}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 7px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Guests</td>
+                        <td style="padding: 7px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{guest_count}}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 7px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Package</td>
+                        <td style="padding: 7px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{package_name}}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 12px 0 0 0; color:#101A2E; border-top:1px solid #E3D9C2; font-size:15px; font-weight:bold;">Estimated Total</td>
+                        <td style="padding: 12px 0 0 0; text-align:right; border-top:1px solid #E3D9C2; font-size:18px; font-weight:bold; color:#9C7A3C;">{{quote_total}}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- What's next -->
+          <tr>
+            <td style="padding: 30px 40px 0 40px;">
+              <p style="margin:0 0 14px 0; color:#101A2E; font-size:15px; font-weight:bold; font-family: Georgia, 'Times New Roman', serif;">
+                What happens next
+              </p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family: Arial, Helvetica, sans-serif; font-size:14px; color:#4B5468;">
+                <tr>
+                  <td style="padding: 6px 0; vertical-align:top; width:26px; color:#C9A15A; font-weight:bold;">1.</td>
+                  <td style="padding: 6px 0;">We review your details and confirm availability for your date.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 6px 0; vertical-align:top; color:#C9A15A; font-weight:bold;">2.</td>
+                  <td style="padding: 6px 0;">We'll call, message, or email you to finalize your menu and any add-ons.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 6px 0; vertical-align:top; color:#C9A15A; font-weight:bold;">3.</td>
+                  <td style="padding: 6px 0;">
+                    Your date is secured with a reservation fee
+                    <span style="font-weight:bold; color:#1C2333;">({{reservation_fee}})</span> — the
+                    remaining balance is settled on or before your event.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- CTA -->
+          <tr>
+            <td style="padding: 30px 40px 8px 40px; text-align:center;">
+              <a href="tel:{{business_phone}}" style="display:inline-block; background-color:#C9A15A; color:#101A2E; font-family: Arial, Helvetica, sans-serif; font-weight:bold; font-size:14px; text-decoration:none; padding: 13px 30px; border-radius: 999px;">
+                Call us at {{business_phone}}
+              </a>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 30px 40px 36px 40px; text-align:center; border-top:1px solid #E3D9C2; margin-top: 20px;">
+              <p style="margin: 20px 0 4px 0; color:#7A7160; font-size:12px; font-family: Arial, Helvetica, sans-serif;">
+                {{business_name}} · Est. 1997 · Valenciano, Banna, Ilocos Norte
+              </p>
+              <p style="margin:0; color:#B5AA92; font-size:11px; font-family: Arial, Helvetica, sans-serif;">
+                This is an automated confirmation of your inquiry — it is not yet a confirmed booking.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</div>

@@ -1,22 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { SectionHeading, Button, Pill } from "./ui.jsx";
-import { foodSets } from "../data/foodSets.js";
-import { weddingPackages } from "../data/weddingPackages.js";
-import {
-  eventTypes,
-  guestTiers,
-  addonCategories,
-  furnitureOptions,
-  themes,
-  venueTypes,
-  travelZones,
-  calcQuote,
-} from "../data/pricing.js";
+import { venueTypes, calcQuote } from "../data/pricing.js";
+import { useContent } from "../context/ContentContext.jsx";
 
 const STEP_LABELS = ["Event", "Guests", "Menu", "Add-ons", "Venue", "Furniture", "Theme", "Summary"];
 
 export default function Builder({ builderState, setBuilderState, goToBooking }) {
+  const { foodSets, weddingPackages, addonCategories, furnitureOptions, settings } = useContent();
+  const { travel_zones: travelZones, event_types: eventTypes, guest_tiers: guestTiers, themes } = settings;
+  const { serviceChargeRate, reservationFeeRate } = settings.rates || {};
   const [step, setStep] = useState(0);
   const b = builderState;
   const update = (patch) => setBuilderState((prev) => ({ ...prev, ...patch }));
@@ -62,11 +55,14 @@ export default function Builder({ builderState, setBuilderState, goToBooking }) 
         addons: addonList,
         furniture: furnitureList,
         travelFee: travelZone.fee,
+        serviceChargeRate,
+        reservationFeeRate,
       });
 
   if (selectedWeddingPkg) {
+    quote.serviceCharge = Math.round(selectedWeddingPkg.price * (serviceChargeRate ?? 0.05));
     quote.subtotal = quote.foodCost + quote.addonsCost + quote.furnitureCost + quote.serviceCharge + quote.travelFee;
-    quote.reservationFee = Math.round(quote.subtotal * 0.3);
+    quote.reservationFee = Math.round(quote.subtotal * (reservationFeeRate ?? 0.3));
     quote.balance = quote.subtotal - quote.reservationFee;
   }
 
@@ -85,20 +81,27 @@ export default function Builder({ builderState, setBuilderState, goToBooking }) 
         <Stepper step={step} setStep={setStep} />
 
         <div className="bg-white rounded-3xl border border-navy/10 p-8 md:p-10 mt-8 shadow-soft">
-          {step === 0 && <StepEventType value={b.eventType} onChange={(v) => update({ eventType: v })} />}
-          {step === 1 && <StepGuests value={b.guestCount} onChange={(v) => update({ guestCount: v })} />}
+          {step === 0 && (
+            <StepEventType value={b.eventType} onChange={(v) => update({ eventType: v })} eventTypes={eventTypes} />
+          )}
+          {step === 1 && (
+            <StepGuests value={b.guestCount} onChange={(v) => update({ guestCount: v })} guestTiers={guestTiers} />
+          )}
           {step === 2 && (
             <StepMenu
               foodSetId={b.foodSetId}
               weddingPackageId={b.weddingPackageId}
               onFoodSet={(id) => update({ foodSetId: id, weddingPackageId: null })}
               onWeddingPkg={(id) => update({ weddingPackageId: id, foodSetId: null })}
+              foodSets={foodSets}
+              weddingPackages={weddingPackages}
             />
           )}
           {step === 3 && (
             <StepAddons
               addons={b.addons || {}}
               onChange={(addons) => update({ addons })}
+              addonCategories={addonCategories}
             />
           )}
           {step === 4 && (
@@ -107,12 +110,13 @@ export default function Builder({ builderState, setBuilderState, goToBooking }) 
               travelZoneId={b.travelZoneId}
               onVenue={(v) => update({ venueType: v })}
               onZone={(z) => update({ travelZoneId: z })}
+              travelZones={travelZones}
             />
           )}
           {step === 5 && (
-            <StepFurniture furniture={b.furniture || {}} onChange={(furniture) => update({ furniture })} />
+            <StepFurniture furniture={b.furniture || {}} onChange={(furniture) => update({ furniture })} furnitureOptions={furnitureOptions} />
           )}
-          {step === 6 && <StepTheme value={b.theme} onChange={(v) => update({ theme: v })} />}
+          {step === 6 && <StepTheme value={b.theme} onChange={(v) => update({ theme: v })} themes={themes} />}
           {step === 7 && (
             <StepSummary
               builderState={b}
@@ -181,7 +185,7 @@ function Stepper({ step, setStep }) {
   );
 }
 
-function StepEventType({ value, onChange }) {
+function StepEventType({ value, onChange, eventTypes }) {
   return (
     <div>
       <h3 className="font-display text-2xl text-navy font-semibold mb-6">What are we celebrating?</h3>
@@ -202,7 +206,7 @@ function StepEventType({ value, onChange }) {
   );
 }
 
-function StepGuests({ value, onChange }) {
+function StepGuests({ value, onChange, guestTiers }) {
   return (
     <div>
       <h3 className="font-display text-2xl text-navy font-semibold mb-6">How many guests?</h3>
@@ -235,7 +239,7 @@ function StepGuests({ value, onChange }) {
   );
 }
 
-function StepMenu({ foodSetId, weddingPackageId, onFoodSet, onWeddingPkg }) {
+function StepMenu({ foodSetId, weddingPackageId, onFoodSet, onWeddingPkg, foodSets, weddingPackages }) {
   return (
     <div>
       <h3 className="font-display text-2xl text-navy font-semibold mb-1">Choose your base menu</h3>
@@ -292,7 +296,7 @@ function QtyControl({ qty, onDec, onInc }) {
   );
 }
 
-function StepAddons({ addons, onChange }) {
+function StepAddons({ addons, onChange, addonCategories }) {
   const setQty = (id, qty) => {
     const next = { ...addons };
     if (qty <= 0) delete next[id];
@@ -336,7 +340,7 @@ function StepAddons({ addons, onChange }) {
   );
 }
 
-function StepVenue({ venueType, travelZoneId, onVenue, onZone }) {
+function StepVenue({ venueType, travelZoneId, onVenue, onZone, travelZones }) {
   return (
     <div>
       <h3 className="font-display text-2xl text-navy font-semibold mb-6">Where's the celebration?</h3>
@@ -381,7 +385,7 @@ function StepVenue({ venueType, travelZoneId, onVenue, onZone }) {
   );
 }
 
-function StepFurniture({ furniture, onChange }) {
+function StepFurniture({ furniture, onChange, furnitureOptions }) {
   const setQty = (id, qty) => {
     const next = { ...furniture };
     if (qty <= 0) delete next[id];
@@ -419,7 +423,7 @@ function StepFurniture({ furniture, onChange }) {
   );
 }
 
-function StepTheme({ value, onChange }) {
+function StepTheme({ value, onChange, themes }) {
   return (
     <div>
       <h3 className="font-display text-2xl text-navy font-semibold mb-6">Pick a styling theme</h3>

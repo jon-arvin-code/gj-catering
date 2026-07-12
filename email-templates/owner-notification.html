@@ -1,0 +1,79 @@
+<!--
+  OWNER NOTIFICATION EMAIL — paste into EmailJS → Email Templates →
+  Create New Template → HTML mode. Set "To Email" field to {{to_email}}
+  (the code always sends this one to the business inbox).
+  Suggested Subject: New Booking Inquiry — {{event_type}}, {{event_date}}
+
+  Variables used (sent automatically by src/lib/email.js):
+  {{to_email}} {{customer_name}} {{customer_email}} {{customer_phone}}
+  {{event_type}} {{event_date}} {{event_time}} {{venue}} {{guest_count}}
+  {{package_name}} {{budget}} {{special_requests}} {{quote_total}}
+-->
+<div style="margin:0; padding:0; background-color:#F2EADA; font-family: Arial, Helvetica, sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F2EADA; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background-color:#FAF6EC; border-radius: 18px; overflow:hidden; box-shadow: 0 10px 30px rgba(16,26,46,0.08);">
+
+          <tr>
+            <td style="background-color:#101A2E; padding: 26px 32px;">
+              <p style="margin:0; color:#C9A15A; font-size:11px; letter-spacing:3px; text-transform:uppercase;">
+                New Website Inquiry
+              </p>
+              <h1 style="margin:6px 0 0 0; color:#FAF6EC; font-size:22px; font-weight:600; font-family: Georgia, 'Times New Roman', serif;">
+                {{customer_name}} — {{event_type}}
+              </h1>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 28px 32px 0 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px; color:#1C2333;">
+                <tr>
+                  <td style="padding:8px 0; color:#7A7160; width:38%;">Contact</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:bold;">{{customer_email}} · {{customer_phone}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Event Date</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{event_date}} {{event_time}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Venue</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{venue}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Guests</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{guest_count}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Package</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{package_name}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 0; color:#7A7160; border-top:1px solid #E3D9C2;">Budget</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #E3D9C2;">{{budget}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 0 0 0; color:#101A2E; border-top:1px solid #E3D9C2; font-size:15px; font-weight:bold;">Estimated Total</td>
+                  <td style="padding:12px 0 0 0; text-align:right; border-top:1px solid #E3D9C2; font-size:18px; font-weight:bold; color:#9C7A3C;">{{quote_total}}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 22px 32px 32px 32px;">
+              <p style="margin:0 0 6px 0; color:#7A7160; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:bold;">
+                Special Requests
+              </p>
+              <p style="margin:0; color:#1C2333; font-size:14px; line-height:1.6; background-color:#F4E9D3; border-radius:10px; padding:14px 16px;">
+                {{special_requests}}
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</div>

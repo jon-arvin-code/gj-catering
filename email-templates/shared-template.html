@@ -1,0 +1,66 @@
+<!--
+  SHARED EMAIL TEMPLATE — works for BOTH the owner notification and the
+  customer confirmation, since EmailJS's free plan allows only 2 templates
+  total. This is the ONLY template you need to create.
+
+  Paste into EmailJS → Email Templates → Create New Template → HTML mode
+  (use the "Code Editor" / raw HTML view, not the visual block editor, so
+  the {{body_html}} variable isn't escaped or reformatted).
+  Set "To Email" to {{to_email}}.
+  Suggested Subject: {{heading}}
+
+  Only 3 variables are used at the template level — everything else is
+  built as one HTML string in src/lib/email.js and passed in as
+  {{body_html}}, so the same template serves both audiences with fully
+  different content and layout inside the body:
+
+  {{to_email}}   — recipient address
+  {{heading}}    — short title shown in the dark header band
+  {{body_html}}  — the entire content area, built per-audience in code
+-->
+<div style="margin:0; padding:0; background-color:#F2EADA; font-family: Georgia, 'Times New Roman', serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F2EADA; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background-color:#FAF6EC; border-radius: 18px; overflow:hidden; box-shadow: 0 10px 30px rgba(16,26,46,0.08);">
+
+          <!-- Header band (static shell, same for every email) -->
+          <tr>
+            <td style="background-color:#101A2E; padding: 36px 40px; text-align:center;">
+              <img src="LOGO_URL_HERE" width="64" height="64" alt="GJ Refreshment & Catering Services" style="display:block; margin: 0 auto 14px auto; border-radius: 50%; background:#FAF6EC; padding:6px;" />
+              <p style="margin:0; color:#C9A15A; font-size:11px; letter-spacing:3px; text-transform:uppercase; font-family: Arial, Helvetica, sans-serif;">
+                GJ Refreshment &amp; Catering Services
+              </p>
+              <h1 style="margin:10px 0 0 0; color:#FAF6EC; font-size:24px; font-weight:600; font-family: Georgia, 'Times New Roman', serif;">
+                {{heading}}
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Everything below is injected as one block from code.
+               NOTE the triple braces: EmailJS escapes {{double}} braces by
+               default (so <b> would show as literal text). {{{triple}}}
+               braces render the HTML unescaped — required here. -->
+          <tr>
+            <td style="padding: 36px 40px;">
+              {{{body_html}}}
+            </td>
+          </tr>
+
+          <!-- Footer (static shell, same for every email) -->
+          <tr>
+            <td style="padding: 8px 40px 36px 40px; text-align:center; border-top:1px solid #E3D9C2; margin-top: 20px;">
+              <p style="margin: 20px 0 4px 0; color:#7A7160; font-size:12px; font-family: Arial, Helvetica, sans-serif;">
+                GJ Refreshment &amp; Catering Services · Est. 1997 · Valenciano, Banna, Ilocos Norte
+              </p>
+              <p style="margin:0; color:#B5AA92; font-size:11px; font-family: Arial, Helvetica, sans-serif;">
+                0999-880-2050
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</div>

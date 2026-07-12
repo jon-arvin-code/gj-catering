@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { ArrowLeft, Users, UtensilsCrossed } from "lucide-react";
 import { SectionHeading, Button, Card, Pill } from "./ui.jsx";
-import { foodSets, dishCount } from "../data/foodSets.js";
+import { dishCount } from "../data/foodSets.js";
+import { useContent } from "../context/ContentContext.jsx";
 
 export default function FoodSets({ setTab, selectedId, openFoodSet, goToBuilder }) {
+  const { foodSets } = useContent();
   const selected = foodSets.find((s) => s.id === selectedId);
 
   if (selected) return <FoodSetDetail set={selected} openFoodSet={openFoodSet} goToBuilder={goToBuilder} />;
@@ -74,6 +76,7 @@ function MenuBlock({ title, items }) {
 }
 
 function FoodSetDetail({ set, openFoodSet, goToBuilder }) {
+  const { foodSets } = useContent();
   const related = foodSets.filter((s) => s.id !== set.id).slice(0, 3);
   return (
     <section className="bg-cream py-16 min-h-screen">

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { fetchTable, isConnected } from "../lib/db.js";
+import { useContent } from "../context/ContentContext.jsx";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -12,6 +13,7 @@ export default function AvailabilityCalendar({ selectedDate, onSelect }) {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
   });
+  const { blockedDates } = useContent();
   const [bookedDates, setBookedDates] = useState(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -28,6 +30,8 @@ export default function AvailabilityCalendar({ selectedDate, onSelect }) {
       setLoading(false);
     })();
   }, []);
+
+  const allUnavailable = new Set([...bookedDates, ...blockedDates.map((d) => d.id)]);
 
   const { year, month } = cursor;
   const firstDay = new Date(year, month, 1).getDay();
@@ -73,7 +77,7 @@ export default function AvailabilityCalendar({ selectedDate, onSelect }) {
           if (!d) return <div key={i} />;
           const str = dateStr(d);
           const isPast = str < todayStr;
-          const isBooked = bookedDates.has(str);
+          const isBooked = allUnavailable.has(str);
           const isSelected = selectedDate === str;
           return (
             <button

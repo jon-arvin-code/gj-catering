@@ -52,9 +52,41 @@ create table if not exists wedding_packages (
   updated_at timestamptz not null default now()
 );
 
+-- Add-ons and furniture, one flat table distinguished by `type`.
+-- type: 'addon' | 'furniture'
+create table if not exists pricing_items (
+  id text primary key,
+  type text not null default 'addon',
+  category text not null default 'General',
+  name text not null,
+  price numeric not null default 0,
+  unit text not null default 'each',
+  updated_at timestamptz not null default now()
+);
+
+-- Generic key/value settings blob — flexible on purpose so new admin-editable
+-- settings (rates, travel zones, staffing rules, themes, etc.) can be added
+-- later without new migrations. `id` is the setting's key.
+create table if not exists settings (
+  id text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- Manually blocked dates (holidays, fully booked, owner unavailable) —
+-- separate from `bookings` so the owner can block a date with no inquiry.
+create table if not exists blocked_dates (
+  id text primary key, -- the date itself, 'YYYY-MM-DD'
+  reason text,
+  updated_at timestamptz not null default now()
+);
+
 alter table bookings enable row level security;
 alter table food_sets enable row level security;
 alter table wedding_packages enable row level security;
+alter table pricing_items enable row level security;
+alter table settings enable row level security;
+alter table blocked_dates enable row level security;
 
 -- No login system on this site (same trust model as the anon key being
 -- shipped client-side). If real access control is needed later, add
@@ -68,5 +100,15 @@ create policy "Allow all - food_sets" on food_sets for all using (true) with che
 drop policy if exists "Allow all - wedding_packages" on wedding_packages;
 create policy "Allow all - wedding_packages" on wedding_packages for all using (true) with check (true);
 
+drop policy if exists "Allow all - pricing_items" on pricing_items;
+create policy "Allow all - pricing_items" on pricing_items for all using (true) with check (true);
+
+drop policy if exists "Allow all - settings" on settings;
+create policy "Allow all - settings" on settings for all using (true) with check (true);
+
+drop policy if exists "Allow all - blocked_dates" on blocked_dates;
+create policy "Allow all - blocked_dates" on blocked_dates for all using (true) with check (true);
+
 create index if not exists bookings_event_date_idx on bookings (event_date);
 create index if not exists bookings_status_idx on bookings (status);
+create index if not exists pricing_items_type_idx on pricing_items (type);
