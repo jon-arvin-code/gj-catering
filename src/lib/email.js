@@ -14,13 +14,13 @@ const SERVICE_ID = "YOUR_EMAILJS_SERVICE_ID";
 const TEMPLATE_ID = "YOUR_EMAILJS_TEMPLATE_ID";
 const PUBLIC_KEY = "YOUR_EMAILJS_PUBLIC_KEY";
 
-const OWNER_EMAIL = "gjrefreshmentcatering@gmail.com"; // update to Glenda's actual inbox
+const OWNER_EMAIL = "rinen.johnarvin1409@gmail.com"; // update to Glenda's actual inbox
 
 export function emailConfigured() {
   return (
-    SERVICE_ID !== "YOUR_EMAILJS_SERVICE_ID" &&
-    TEMPLATE_ID !== "YOUR_EMAILJS_TEMPLATE_ID" &&
-    PUBLIC_KEY !== "YOUR_EMAILJS_PUBLIC_KEY"
+    SERVICE_ID !== "service_ghq6fc5" &&
+    TEMPLATE_ID !== "template_o2q61xt" &&
+    PUBLIC_KEY !== "icsVBumhTno8b_rXC"
   );
 }
 
